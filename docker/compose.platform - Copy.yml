@@ -1,0 +1,38 @@
+services:
+  registry:
+    image: registry:2
+    container_name: devops-registry
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - registry_data:/var/lib/registry
+    networks:
+      - devops-net
+
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: devops-jenkins
+    restart: unless-stopped
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      - TZ=America/Mexico_City
+      # Opcional: reduce “setup wizard” repetitivo; déjalo comentado si quieres el flujo normal
+      # - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # Para que Jenkins pueda usar Docker del host (lab práctico)
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - devops-net
+
+networks:
+  devops-net:
+    name: devops-net
+
+volumes:
+  jenkins_home:
+  registry_data:
